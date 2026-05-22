@@ -6,14 +6,22 @@ const {
 
 const P = require("pino")
 const qrcode = require("qrcode-terminal")
-const cron = require("node-cron")
+const express = require("express")
+const cors = require("cors")
+
+const app = express()
+
+app.use(cors())
+app.use(express.json())
+
+let sock
 
 async function connect() {
 
     const { state, saveCreds } =
         await useMultiFileAuthState("auth_info")
 
-    const sock = makeWASocket({
+    sock = makeWASocket({
         auth: state,
         logger: P({ level: "silent" })
     })
@@ -29,22 +37,7 @@ async function connect() {
         }
 
         if (connection === "open") {
-
-            console.log("✅ conectado")
-
-            cron.schedule('*/1 * * * *', async () => {
-
-                console.log('⏰ mensaje automático')
-
-                await sock.sendMessage(
-                    '59169603027@s.whatsapp.net',
-                    {
-                        text: 'Mensaje automático 😄'
-                    }
-                )
-
-            })
-
+            console.log("✅ WhatsApp conectado")
         }
 
         if (connection === "close") {
@@ -60,27 +53,46 @@ async function connect() {
             }
         }
     })
-
-    sock.ev.on("messages.upsert", async ({ messages }) => {
-
-        const m = messages[0]
-
-        if (!m.message) return
-
-        const text =
-            m.message.conversation ||
-            m.message.extendedTextMessage?.text
-
-        console.log(text)
-
-        if (text === "hola") {
-
-            await sock.sendMessage(
-                m.key.remoteJid,
-                { text: "Hola 😄" }
-            )
-        }
-    })
 }
 
 connect()
+
+app.post("/send-message", async (req, res) => {
+
+    try {
+
+        const { number, message } = req.body
+
+        if (!number || !message) {
+            return res.status(400).json({
+                ok: false,
+                message: "Faltan datos"
+            })
+        }
+
+        const phone =
+            number + "@s.whatsapp.net"
+
+        await sock.sendMessage(phone, {
+            text: message
+        })
+
+        res.json({
+            ok: true,
+            message: "Mensaje enviado"
+        })
+
+    } catch (error) {
+
+        console.log(error)
+
+        res.status(500).json({
+            ok: false,
+            error: error.message
+        })
+    }
+})
+
+app.listen(3100, () => {
+    console.log("🚀 API funcionando en puerto http://localhost:3100")
+})

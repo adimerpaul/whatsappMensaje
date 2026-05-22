@@ -11,6 +11,8 @@
   "description": "",
   "dependencies": {
     "@whiskeysockets/baileys": "^7.0.0-rc13",
+    "cors": "^2.8.6",
+    "express": "^5.2.1",
     "node-cron": "^4.2.1",
     "qrcode-terminal": "^0.12.0"
   }

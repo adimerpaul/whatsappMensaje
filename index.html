@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Enviar WhatsApp</title>
+</head>
+
+<body>
+
+    <h1>Enviar WhatsApp</h1>
+
+    <input
+        type="text"
+        id="number"
+        placeholder="59169603027"
+        value="59169603027"
+    >
+
+    <br><br>
+
+    <textarea
+        id="message"
+        placeholder="Mensaje"
+        value="Hola, este es un mensaje de prueba desde mi bot de WhatsApp"
+    ></textarea>
+
+    <br><br>
+
+    <button onclick="sendMessage()">
+        Enviar
+    </button>
+
+    <script>
+
+        async function sendMessage() {
+
+            const number =
+                document.getElementById('number').value
+
+            const message =
+                document.getElementById('message').value
+
+            const response = await fetch(
+                'http://localhost:3100/send-message',
+                {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        number,
+                        message
+                    })
+                }
+            )
+
+            const data = await response.json()
+
+            console.log(data)
+
+            alert(data.message)
+        }
+
+    </script>
+
+</body>
+
+</html>
